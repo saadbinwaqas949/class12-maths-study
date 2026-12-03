@@ -9,8 +9,8 @@ A study website for **Class 12 Mathematics** (Punjab Curriculum and Textbook Boa
 - **Three modes, switchable at any moment** (header switch or keys `1` `2` `3`), without reloading or losing your place:
   - **Review**: the solution steps, with explanations only on genuinely tricky steps.
   - **Study**: every step with a short reason; tap a step for the full explanation.
-  - **Deep study**: before the question, a guided path through every topic it uses, starting from the basics (with examples and common mistakes); then a fully explained solution.
-- **Study layout (desktop)**: solution steps on the left, the topics used by the question on the right. Open the topics you need, or press **I know this** to skip one. Click any step for *How did we get this?*
+  - **Deep study**: before the question, a guided path through every topic it uses, starting from the basics (with examples and common mistakes); then a fully explained solution in which every step is also worked **line by line** (a, b, c, …), each line with its own small calculation or reason.
+- **Study layout (desktop)**: solution steps on the left, the topics used by the question on the right. Open the topics you need, or press **I know this** to skip one. Click any step for *How did we get this?*, which also shows that step's line-by-line working.
 - **Practice mode** (`P`): hides the solution so you can work in your notebook, with hints, one-step-at-a-time reveal and the topic panel still available.
 - **Concept library**: every topic from basic algebra and trigonometry up to each unit, adapted to the current mode.
 - **Quiz**: board-style MCQs with explanations, including a 20-question quiz that follows the paper pattern's unit split, unit quizzes, quick checks per question, and a "revise my weak topics" mode.
@@ -56,6 +56,8 @@ T: u1-quad-from-graph         topics (concept ids) shown on the right
 S: Roots -1 and -2 give ...   a solution step (shown in every mode)
 W: A root x = r gives ...     why this step works (Study mode, tricky steps in Review)
 D: ...                        extra detail for "How did we get this?"
+X: 2x^2 = 8, so x^2 = 4       one line of working for the step above (several allowed)
+Y: Divide both sides by 2.    reason for the X line just above it (optional)
 C: u1-quad-factored           concept used by this step
 !:                            marks the step as tricky
 P: {"x":[-3,3], "fn":[...]}   a graph (JSON spec for plot.js)
