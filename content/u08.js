@@ -81,14 +81,23 @@ Q: Find the real root of $f(x)=3x+\sin x-e^x$ in $[0,1]$ correct to two decimal 
 T: u8-graphical, u8-lrt
 S: $f$ is continuous; $f(0)=-1<0$ and $f(1)=1.1232>0$, so a root lies in $[0,1]$ (radian mode).
 C: u8-lrt
+X: $f(0)=0+\sin0-e^0=0+0-1=-1$.
+X: $f(1)=3+\sin1-e=3+0.8415-2.7183=1.1232$.
+X: $f$ is continuous and changes sign, so it crosses zero somewhere in $[0,1]$ (location of roots).
 S: Table:
 | $x$ | 0.0 | 0.1 | 0.2 | 0.3 | 0.4 | 0.5 |
 | --- | --- | --- | --- | --- | --- | --- |
 | $f(x)$ | $-1.0000$ | $-0.7053$ | $-0.4227$ | $-0.1543$ | $0.0976$ | $0.3307$ |
 The sign changes between $0.3$ and $0.4$.
 C: u8-graphical
+X: Example: $f(0.3)=0.9+\sin0.3-e^{0.3}=0.9+0.2955-1.3499=-0.1543$.
+X: $f(0.4)=1.2+0.3894-1.4918=0.0976$.
+X: Plot the points; the curve meets the $x$-axis where the sign flips.
 S: Refining: $f(0.36)=-0.0011$ and $f(0.37)=0.0239$, so the curve crosses the axis just above $0.36$.
 P: {"x":[-0.05,1.05],"y":[-1.1,1.2],"step":0.1,"ystep":0.5,"fn":[{"f":"3*x+sin(x)-exp(x)","label":"y = 3x + sin x − eˣ","at":0.7}],"pts":[[0.3604,0,"x ≈ 0.36"]]}
+X: $f(0.36)=1.08+0.3523-1.4333=-0.0011$; $f(0.37)=1.11+0.3616-1.4477=0.0239$.
+X: $f(0.365)=1.095+0.3569-1.4405=0.0114>0$, so the root is between $0.36$ and $0.365$.
+X: Every number in that interval rounds to $0.36$.
 A: $x\approx0.36$.
 
 #Q 8.1 1(ii)
@@ -96,10 +105,16 @@ Q: Find the real root of $f(x)=x^4-x-10$ in $[1,2]$ correct to two decimal place
 T: u8-graphical, u8-lrt
 S: $f(1)=-10$, $f(2)=4$: sign change, $f$ is a continuous polynomial.
 C: u8-lrt
+X: $f(1)=1-1-10=-10$; $f(2)=16-2-10=4$.
 S: Table: $f(1.7)=-3.3479$, $f(1.8)=-1.3024$, $f(1.9)=1.1321$: the root is between $1.8$ and $1.9$.
 C: u8-graphical
+X: $1.8^4=10.4976$, so $f(1.8)=10.4976-1.8-10=-1.3024$.
+X: $1.9^4=13.0321$, so $f(1.9)=13.0321-1.9-10=1.1321$.
 S: Refining: $f(1.85)=-0.1365$, $f(1.86)=0.1088$: the crossing is nearer $1.86$ (true root $1.8556$).
 P: {"x":[0.95,2.05],"y":[-11,5],"step":0.1,"ystep":2,"fn":[{"f":"x**4-x-10","label":"y = x⁴ − x − 10","at":1.55}],"pts":[[1.8556,0,"x ≈ 1.86"]]}
+X: $1.85^4=11.7135$; $f(1.85)=11.7135-11.85=-0.1365$. $\ 1.86^4=11.9688$; $f(1.86)=0.1088$.
+X: $f(1.855)=11.8407-11.855=-0.0144<0$, so the root is between $1.855$ and $1.86$.
+X: That interval rounds to $1.86$.
 A: $x\approx1.86$.
 
 #Q 8.1 2(i)
@@ -107,9 +122,14 @@ Q: Find an interval of sign change and the real root of $f(x)=x^3-x-1$ correct t
 T: u8-graphical, u8-lrt
 S: $f(1)=-1$, $f(2)=5$: interval $[1,2]$.
 C: u8-lrt
+X: $f(1)=1-1-1=-1$; $f(2)=8-2-1=5$.
 S: Table: $f(1.3)=-0.1030$, $f(1.4)=0.3440$; then $f(1.32)=-0.0201$, $f(1.33)=0.0226$.
 C: u8-graphical
+X: $f(1.3)=2.197-1.3-1=-0.103$; $f(1.4)=2.744-1.4-1=0.344$.
+X: $f(1.32)=2.2999-2.32=-0.0201$; $f(1.33)=2.3526-2.33=0.0226$.
 S: The root is between $1.32$ and $1.33$, closer to $1.32$ (true value $1.3247$).
+X: $f(1.325)=2.3262-2.325=0.0012>0$, so the root is between $1.32$ and $1.325$.
+X: That rounds to $1.32$.
 A: $x\approx1.32$.
 
 #Q 8.1 2(ii)
@@ -117,8 +137,12 @@ Q: Find an interval of sign change and the real root of $f(x)=xe^x-2$ correct to
 T: u8-graphical, u8-lrt
 S: $f(0)=-2$, $f(1)=e-2=0.7183$: interval $[0,1]$.
 C: u8-lrt
+X: $f(0)=0\cdot1-2=-2$; $f(1)=1\cdot e-2=0.7183$.
 S: Table: $f(0.8)=-0.2196$, $f(0.9)=0.2136$; then $f(0.85)=-0.0113$, $f(0.86)=0.0323$.
 C: u8-graphical
+X: $f(0.8)=0.8(2.2255)-2=-0.2196$; $f(0.9)=0.9(2.4596)-2=0.2136$.
+X: $f(0.85)=0.85(2.3396)-2=-0.0113$; $f(0.86)=0.86(2.3632)-2=0.0323$.
+X: $f(0.855)=0.855(2.3514)-2=0.0104>0$: the root is between $0.85$ and $0.855$, which rounds to $0.85$.
 A: $x\approx0.85$.
 
 #Q 8.1 2(iii)
@@ -126,9 +150,15 @@ Q: Find an interval of sign change and the real root of $f(x)=\ln x-2$ correct t
 T: u8-graphical, u8-lrt
 S: $\ln7=1.9459$ and $\ln8=2.0794$: $f(7)=-0.0541$, $f(8)=0.0794$: interval $[7,8]$.
 C: u8-lrt
+X: $\ln x$ passes $2$ near $x=7.4$: $\ln7=1.9459$ and $\ln8=2.0794$.
+X: $f(7)=1.9459-2=-0.0541$; $f(8)=2.0794-2=0.0794$.
 S: Table: $f(7.3)=-0.0121$, $f(7.4)=0.0015$; then $f(7.38)=-0.0012$, $f(7.39)=0.0001$.
 C: u8-graphical
+X: $\ln7.3=1.9879$ and $\ln7.4=2.0015$: sign change between them.
+X: $\ln7.38=1.9988$ and $\ln7.39=2.0001$.
+X: $f(7.385)=1.99945-2<0$, so the root is between $7.385$ and $7.39$, which rounds to $7.39$.
 S: Check: the exact root is $e^2=7.389\ldots$ ✓.
+X: $\ln x=2\iff x=e^2=7.38906\ldots$
 A: $x\approx7.39$.
 
 #Q 8.2 1(ii)
@@ -136,6 +166,8 @@ Q: Use the bisection method to find the root of $f(x)=3x-\cos x-1$ in $[0,1]$ co
 T: u8-bisection, u8-tolerance
 S: $f(0)=-2<0$, $f(1)=1.4597>0$; $f$ is continuous. Tolerance for 3 d.p.: $|f(c)|<0.0005$ (radian mode).
 C: u8-tolerance
+X: $f(0)=0-\cos0-1=-2$; $f(1)=3-\cos1-1=2-0.5403=1.4597$.
+X: For 3 decimal places stop when $|f(c)|<0.0005$.
 S: Iterations ($c=\frac{a+b}2$, 4 decimals):
 | $n$ | $a$ | $b$ | $c$ | $f(c)$ |
 | --- | --- | --- | --- | --- |
@@ -151,7 +183,12 @@ S: Iterations ($c=\frac{a+b}2$, 4 decimals):
 | 10 | 0.6055 | 0.6075 | 0.6065 | $-0.0021$ |
 | 11 | 0.6065 | 0.6075 | 0.6070 | $-0.0004$ |
 C: u8-bisection
+X: Each time: $c=\dfrac{a+b}2$; if $f(c)$ has the sign of $f(a)$, $c$ replaces $a$, otherwise $c$ replaces $b$.
+X: $n=1$: $f(0.5)=1.5-0.8776-1=-0.3776<0$, so $a=0.5$.
+X: $n=2$: $f(0.75)=2.25-0.7317-1=0.5183>0$, so $b=0.75$.
+X: $n=3$: $f(0.625)=1.875-0.8110-1=0.0640>0$, so $b=0.625$; and so on. The interval halves each time.
 S: $|f(0.6070)|\approx0.0004<0.0005$, so stop.
+X: $0.6070$ to 3 d.p. is $0.607$.
 A: $x\approx0.607$.
 
 #Q 8.2 1(iv)
@@ -159,6 +196,7 @@ Q: Use the bisection method to find the root of $f(x)=x^3-3x-10$ in $[2,3]$ corr
 T: u8-bisection, u8-tolerance
 S: $f(2)=-8$, $f(3)=8$. Tolerance $0.0005$.
 C: u8-lrt
+X: $f(2)=8-6-10=-8$; $f(3)=27-9-10=8$.
 S: | $n$ | $a$ | $b$ | $c$ | $f(c)$ |
 | --- | --- | --- | --- | --- |
 | 1 | 2 | 3 | 2.5 | $-1.8750$ |
@@ -176,7 +214,11 @@ S: | $n$ | $a$ | $b$ | $c$ | $f(c)$ |
 | 13 | 2.6128 | 2.6131 | 2.6130 | $0.0020$ |
 | 14 | 2.6128 | 2.6130 | 2.6129 | $0.0002$ |
 C: u8-bisection
+X: $n=1$: $f(2.5)=15.625-7.5-10=-1.875<0$, so $a=2.5$.
+X: $n=2$: $f(2.75)=20.7969-8.25-10=2.5469>0$, so $b=2.75$.
+X: $n=3$: $f(2.625)=18.0879-7.875-10=0.2129>0$, so $b=2.625$; continue in the same way.
 S: $|f(2.6129)|\approx0.0002<0.0005$: stop.
+X: $2.6129$ to 3 d.p. is $2.613$.
 A: $x\approx2.613$.
 
 #Q 8.2 2(i)
@@ -184,7 +226,13 @@ Q: Use the regula-falsi method to find the root of $3x^3-9x^2+8=0$ in $[2,3]$ co
 T: u8-regula-falsi, u8-tolerance
 S: $f(2)=-4$, $f(3)=8$. Tolerance $0.005$. Formula $c=\dfrac{af(b)-bf(a)}{f(b)-f(a)}$.
 C: u8-regula-falsi
+X: $f(2)=3(8)-9(4)+8=24-36+8=-4$.
+X: $f(3)=3(27)-9(9)+8=81-81+8=8$.
+X: Regula falsi joins $(a,f(a))$ and $(b,f(b))$ with a straight line and takes $c$ where it meets the $x$-axis.
 S: First step: $c=\dfrac{2(8)-3(-4)}{8-(-4)}=\dfrac{28}{12}=2.3333$, $f(c)=-2.8891<0$, so $a=2.3333$.
+X: $2(8)=16$ and $3(-4)=-12$: numerator $16+12=28$; denominator $8+4=12$.
+X: $2.3333^3=12.7037$ and $2.3333^2=5.4444$: $f=38.1111-49.0000+8=-2.8889$.
+X: $f(c)<0$, the same sign as $f(a)$, so $c$ replaces $a$.
 S: Continuing (the end $b=3$ stays fixed):
 | $n$ | $a$ | $c$ | $f(c)$ |
 | --- | --- | --- | --- |
@@ -194,7 +242,11 @@ S: Continuing (the end $b=3$ stays fixed):
 | 5 | 2.5984 | 2.6050 | $-0.0414$ |
 | 6 | 2.6050 | 2.6070 | $-0.0130$ |
 | 7 | 2.6070 | 2.6076 | $-0.0045$ |
+X: Each row uses $c=\dfrac{a\cdot8-3f(a)}{8-f(a)}$ with the latest $a$.
+X: Row 2: $\dfrac{2.3333(8)-3(-2.8889)}{8+2.8889}=\dfrac{27.3333}{10.8889}=2.5102$.
+X: $f(c)$ stays negative, so only $a$ moves; this is why regula falsi can approach slowly from one side.
 S: $|f(2.6076)|\approx0.0045<0.005$: stop.
+X: $2.6076$ rounds to $2.61$.
 A: $x\approx2.61$.
 
 #Q 8.2 2(iv)
@@ -202,10 +254,19 @@ Q: Use the regula-falsi method to find a real root of $3x+\sin x=e^x$ correct to
 T: u8-regula-falsi, u8-lrt
 S: Write $f(x)=3x+\sin x-e^x$. $f(0)=-1$, $f(1)=1.1232$: interval $[0,1]$ (radian mode).
 C: u8-lrt
+X: Move everything to one side: $3x+\sin x-e^x=0$.
+X: $f(0)=0+0-1=-1$; $f(1)=3+0.8415-2.7183=1.1232$.
 S: $c_1=\dfrac{0\cdot1.1232-1\cdot(-1)}{1.1232+1}=0.4710$, $f=0.2652>0\Rightarrow b=0.4710$.
 C: u8-regula-falsi
+X: $a=0$, $f(a)=-1$; $b=1$, $f(b)=1.1232$.
+X: $c_1=\dfrac{0-(-1)}{2.1232}=\dfrac1{2.1232}=0.4710$.
+X: $f(0.4710)=1.4130+0.4538-1.6016=0.2652>0$: same sign as $f(b)$, so $b=0.4710$.
 S: $c_2=\dfrac{0\cdot0.2652-0.4710(-1)}{0.2652+1}=0.3723$, $f=0.0296>0\Rightarrow b=0.3723$.
+X: With $a=0$ the formula becomes $c=\dfrac{-b\,f(a)}{f(b)-f(a)}=\dfrac{b}{f(b)+1}$.
+X: $c_2=\dfrac{0.4710}{1.2652}=0.3723$; $f(0.3723)=1.1169+0.3638-1.4511=0.0296>0$, so $b=0.3723$.
 S: $c_3=\dfrac{0.3723}{1.0296}=0.3616$, $f=0.0029$; $|f|<0.005$: stop.
+X: $f(0.3616)=1.0848+0.3538-1.4356=0.0029$.
+X: $0.3616$ rounds to $0.36$; matches the graphical answer to 8.1 Q1(i).
 A: $x\approx0.36$.
 
 #Q 8.2 3(i)
@@ -213,12 +274,23 @@ Q: Use the Newton–Raphson method to find the root of $x^3+x^2=3(x+1)$ near $x=
 T: u8-newton
 S: $f(x)=x^3+x^2-3x-3$, $f'(x)=3x^2+2x-3$.
 C: u8-newton
+X: $x^3+x^2=3x+3\Rightarrow f(x)=x^3+x^2-3x-3=0$.
+X: Differentiate term by term: $f'(x)=3x^2+2x-3$.
+X: Newton–Raphson: $x_{n+1}=x_n-\dfrac{f(x_n)}{f'(x_n)}$.
 S: $x_0=1$: $x_1=1-\dfrac{-4}{2}=3$ (a big jump because $f'(1)=2$ is small).
 W: Newton's method can overshoot from a poor start, but it usually comes back quickly.
 !:
+X: $f(1)=1+1-3-3=-4$; $f'(1)=3+2-3=2$.
+X: $x_1=1-\dfrac{-4}2=1+2=3$.
 S: $x_2=3-\dfrac{24}{30}=2.2$, $\ x_3=2.2-\dfrac{5.888}{15.92}=1.8302$, $\ x_4=1.8302-\dfrac{0.9895}{10.7093}=1.7378$, $\ x_5=1.7378-\dfrac{0.0546}{9.5355}=1.7321$.
+X: $f(3)=27+9-9-3=24$, $f'(3)=27+6-3=30$: $x_2=3-0.8=2.2$.
+X: $f(2.2)=10.648+4.84-6.6-3=5.888$, $f'(2.2)=14.52+4.4-3=15.92$: $x_3=2.2-0.3698=1.8302$.
+X: $f(1.8302)=0.9895$, $f'(1.8302)=10.7093$: $x_4=1.8302-0.0924=1.7378$.
+X: $f(1.7378)=0.0546$, $f'(1.7378)=9.5355$: $x_5=1.7378-0.0057=1.7321$.
 S: $f(1.7321)=0.0005<0.005$: stop. (Indeed $f(x)=(x+1)(x^2-3)$, so the root is $\sqrt3=1.7320\ldots$)
 C: f-factor
+X: For 2 d.p. stop when $|f|<0.005$.
+X: Factor by grouping: $x^2(x+1)-3(x+1)=(x+1)(x^2-3)$; the root near 1 is $\sqrt3$.
 A: $x\approx1.73$.
 
 #Q 8.2 3(ii)
@@ -226,8 +298,14 @@ Q: Use the Newton–Raphson method to find the root of $e^x=4x$ near $x=2$, accu
 T: u8-newton
 S: $f(x)=e^x-4x$, $f'(x)=e^x-4$, $x_0=2$.
 C: u8-newton
+X: $e^x=4x\Rightarrow f(x)=e^x-4x=0$.
+X: $\dfrac{d}{dx}e^x=e^x$ and $\dfrac{d}{dx}4x=4$.
 S: $x_1=2-\dfrac{-0.6109}{3.3891}=2.18027$; $\ x_2=2.18027-\dfrac{0.12762}{4.84870}=2.15395$; $\ x_3=2.15395-\dfrac{0.00304}{4.61884}=2.15329$.
+X: $f(2)=7.3891-8=-0.6109$, $f'(2)=7.3891-4=3.3891$: $x_1=2+0.1803=2.1803$.
+X: $f(2.18027)=8.84870-8.72108=0.12762$, $f'=4.84870$: subtract $0.02632$.
+X: $f(2.15395)=0.00304$, $f'=4.61884$: subtract $0.00066$.
 S: $|f(2.15329)|\approx0.00001<0.0005$: stop.
+X: For 3 d.p. stop when $|f|<0.0005$; $2.15329$ rounds to $2.153$.
 A: $x\approx2.153$.
 
 #Q 8.2 3(iii)
@@ -236,9 +314,16 @@ N: Some answer keys give 2.0946, which is the root of $x^3-2x-5=0$; the equation
 T: u8-newton, u8-lrt
 S: $f(x)=x^3+2x-5$: $f(1)=-2$, $f(2)=7$, so the root is in $[1,2]$; take $x_0=1$. $f'(x)=3x^2+2$.
 C: u8-lrt
+X: $f(1)=1+2-5=-2$; $f(2)=8+4-5=7$.
+X: $f'(x)=3x^2+2$.
 S: $x_1=1-\dfrac{-2}{5}=1.4$; $\ x_2=1.4-\dfrac{0.544}{7.88}=1.330964$; $\ x_3=1.330964-\dfrac{0.019684}{7.314400}=1.328273$.
 C: u8-newton
+X: $f(1)=-2$, $f'(1)=5$: $x_1=1+0.4=1.4$.
+X: $f(1.4)=2.744+2.8-5=0.544$, $f'(1.4)=5.88+2=7.88$: $x_2=1.4-0.069036=1.330964$.
+X: $f(1.330964)=2.357756+2.661928-5=0.019684$, $f'=7.314395$: $x_3=1.330964-0.002691=1.328273$.
 S: $|f(1.328273)|\approx0.00003<0.00005$: stop.
+X: For 4 d.p. stop when $|f|<0.00005$.
+X: $1.328273$ rounds to $1.3283$.
 A: $x\approx1.3283$.
 
 #Q 8.3 3
@@ -246,8 +331,14 @@ Q: Use the trapezoidal rule to approximate $\displaystyle\int_1^7\ln x\,dx$ taki
 T: u8-trapezium
 S: $h=\dfrac{7-1}6=1$; values $\ln1,\ldots,\ln7$: $0,\ 0.6931,\ 1.0986,\ 1.3863,\ 1.6094,\ 1.7918,\ 1.9459$.
 C: u8-trapezium
+X: $h=\dfrac{b-a}n$; the points are $x=1,2,3,4,5,6,7$.
 S: $\dfrac12\left[0+2(0.6931+1.0986+1.3863+1.6094+1.7918)+1.9459\right]=\dfrac12[13.1584+1.9459]=7.5522$.
+X: Trapezoidal rule: $\dfrac h2\left[y_0+2(y_1+\cdots+y_{n-1})+y_n\right]$.
+X: Middle values: $0.6931+1.0986+1.3863+1.6094+1.7918=6.5792$; doubled: $13.1584$.
+X: Add the ends: $13.1584+0+1.9459=15.1043$; half of it: $7.5522$.
 S: Exact value: $[x\ln x-x]_1^7=7\ln7-6\approx7.6214$ (the rule underestimates because $\ln x$ bends downward).
+X: By parts, $\int\ln x\,dx=x\ln x-x$.
+X: $[7\ln7-7]-[1\ln1-1]=(13.6214-7)-(-1)=7.6214$.
 A: $\approx7.5522$.
 
 #Q 8.3 4
@@ -255,8 +346,13 @@ Q: Use the trapezoidal rule to approximate $\displaystyle\int_0^2x^3\,dx$ taking
 T: u8-trapezium
 S: $h=0.25$; values of $x^3$: $0,\ 0.0156,\ 0.125,\ 0.4219,\ 1,\ 1.9531,\ 3.375,\ 5.3594,\ 8$.
 C: u8-trapezium
+X: $h=\dfrac{2-0}8=0.25$; points $0,0.25,0.5,\ldots,2$.
+X: $0.25^3=0.015625$, $0.75^3=0.421875$, $1.25^3=1.953125$, $1.75^3=5.359375$.
 S: Middle values sum to $12.25$: $\ \dfrac{0.25}2\left[0+2(12.25)+8\right]=0.125\times32.5=4.0625$.
+X: $0.0156+0.125+0.4219+1+1.9531+3.375+5.3594=12.25$.
+X: $2(12.25)+0+8=32.5$; $\dfrac h2=0.125$; $0.125\times32.5=4.0625$.
 S: Exact: $\left[\frac{x^4}4\right]_0^2=4$ (overestimate, since $x^3$ bends upward here).
+X: $\dfrac{2^4}4-0=4$; error $=0.0625$.
 A: $4.0625$.
 
 #Q 8.3 5
@@ -264,8 +360,13 @@ Q: Use the trapezoidal rule to approximate $\displaystyle\int_0^4\sqrt x\,dx$ ta
 T: u8-trapezium
 S: $h=1$; values: $0,\ 1,\ 1.4142,\ 1.7321,\ 2$.
 C: u8-trapezium
+X: $h=\dfrac{4-0}4=1$; $\sqrt0,\sqrt1,\sqrt2,\sqrt3,\sqrt4$.
 S: $\dfrac12\left[0+2(1+1.4142+1.7321)+2\right]=\dfrac12(10.2926)=5.1463$.
+X: Middle: $1+1.4142+1.7321=4.1463$; doubled: $8.2926$.
+X: Add the ends $0+2$: $10.2926$; times $\dfrac h2=\dfrac12$: $5.1463$.
 S: Exact: $\frac23\cdot4^{3/2}=\frac{16}3\approx5.3333$.
+X: $\int\sqrt x\,dx=\tfrac23x^{3/2}$; $4^{3/2}=8$, so $\tfrac23\cdot8=\tfrac{16}3$.
+X: The chords lie below the curve (it bends downward), so the rule underestimates.
 A: $\approx5.1463$.
 
 #Q 8.3 6
@@ -273,8 +374,14 @@ Q: Use the trapezoidal rule to approximate $\displaystyle\int_{-1}^{1}e^{-x^2}\,
 T: u8-trapezium
 S: $n=\dfrac{1-(-1)}{0.4}=5$; points $-1,-0.6,-0.2,0.2,0.6,1$.
 C: u8-trapezium
+X: $n=\dfrac{b-a}h=\dfrac{2}{0.4}=5$.
+X: Points: $-1+0.4k$ for $k=0,\ldots,5$.
 S: Values: $0.3679,\ 0.6977,\ 0.9608,\ 0.9608,\ 0.6977,\ 0.3679$ (symmetric, since $e^{-x^2}$ is even).
+X: $e^{-1}=0.3679$, $e^{-0.36}=0.6977$, $e^{-0.04}=0.9608$.
+X: $(-x)^2=x^2$, so $x$ and $-x$ give the same value.
 S: $\dfrac{0.4}2\left[0.3679+2(0.6977+0.9608+0.9608+0.6977)+0.3679\right]=0.2\times7.3698\approx1.474$.
+X: Middle: $2(0.6977+0.9608)=3.3170$; doubled: $6.6340$.
+X: Ends: $0.3679+0.3679=0.7358$; total $7.3698$; times $\dfrac h2=0.2$: $1.47396$.
 A: $\approx1.474$.
 
 #Q 8.3 9
@@ -282,10 +389,21 @@ Q: Show by the trapezium rule that the area bounded by $y=\sqrt{8-2x-x^2}$ and t
 T: u8-trapezium, f-complete-square
 S: $8-2x-x^2=9-(x+1)^2\ge0$ for $-4\le x\le2$, so integrate over $[-4,2]$ with $h=\dfrac68=0.75$.
 C: f-complete-square
+X: $8-2x-x^2=-(x^2+2x)+8=-[(x+1)^2-1]+8=9-(x+1)^2$.
+X: The root needs $9-(x+1)^2\ge0$: $-3\le x+1\le3$, i.e. $-4\le x\le2$.
+X: $h=\dfrac{2-(-4)}8=\dfrac68=0.75$.
 S: With $u=x+1=-3,-2.25,\ldots,3$: $y=\sqrt{9-u^2}$ gives $0,\ 1.9843,\ 2.5981,\ 2.9047,\ 3,\ 2.9047,\ 2.5981,\ 1.9843,\ 0$.
+X: $u$ runs $-3,-2.25,-1.5,-0.75,0,0.75,1.5,2.25,3$.
+X: $\sqrt{9-5.0625}=\sqrt{3.9375}=1.9843$; $\sqrt{9-2.25}=\sqrt{6.75}=2.5981$; $\sqrt{9-0.5625}=\sqrt{8.4375}=2.9047$.
+X: Symmetric about $u=0$, so the values repeat in reverse.
 S: $\dfrac{0.75}2\left[0+2(17.9742)+0\right]=0.375\times35.9484\approx13.48\approx13.5$.
 C: u8-trapezium
+X: Middle: $2(1.9843+2.5981+2.9047)+3=17.9742$; doubled: $35.9484$.
+X: Ends are $0$; $\dfrac h2=0.375$; $0.375\times35.9484=13.4807$.
 S: Exact: $y^2=9-(x+1)^2$ is the upper half of the circle with centre $(-1,0)$ and radius $3$, so the area is $\tfrac12\pi(3)^2=\dfrac{9\pi}2\approx14.137$.
+X: $y=\sqrt{9-(x+1)^2}\Rightarrow(x+1)^2+y^2=9$ with $y\ge0$.
+X: $\tfrac12\pi(9)=\dfrac{9\pi}2=14.137$.
+X: The straight tops miss the steep ends of the semicircle, so the rule comes out low.
 A: Trapezium rule $\approx13.48\approx13.5$; exact area $\frac{9\pi}{2}\approx14.14$.
 
 #Q 8.3 10
@@ -293,8 +411,14 @@ Q: Setting $h=0.5$, use the trapezium rule to find the approximate area bounded 
 T: u8-trapezium
 S: $n=\dfrac{4}{0.5}=8$; values of $e^{x^2}$ at $0,0.5,\ldots,4$: $1,\ 1.2840,\ 2.7183,\ 9.4877,\ 54.5982,\ 518.0128,\ 8103.0839,\ 208981.2889,\ 8886110.5205$.
 C: u8-trapezium
+X: $n=\dfrac{4-0}{0.5}=8$.
+X: $x^2=0,0.25,1,2.25,4,6.25,9,12.25,16$: then take $e$ to each power.
 S: Middle values sum to $217670.47$: $\ \dfrac{0.5}2\left[1+2(217670.47)+8886110.52\right]\approx2330363$.
+X: Middle: $1.2840+2.7183+9.4877+54.5982+518.0128+8103.0839+208981.2889=217670.47$.
+X: $2(217670.47)+1+8886110.52=9321452.47$; times $\dfrac h2=0.25$: $2330363$.
 S: This is a large overestimate of the true area (about $1.15\times10^6$): $e^{x^2}$ grows so steeply that straight chords lie well above the curve, so a much smaller $h$ would be needed.
+X: The last strip alone, from $3.5$ to $4$, is $0.25(208981+8886111)\approx2.27\times10^6$: nearly all of the total.
+X: On that strip the curve rises from $2\times10^5$ to $9\times10^6$ and sags far below the chord, so the error is huge.
 A: $\approx2.330\times10^6$ square units.
 `);
 
