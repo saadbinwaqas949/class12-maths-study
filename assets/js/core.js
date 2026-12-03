@@ -103,12 +103,15 @@
           case 'L': q.L = v.trim(); break;
           case 'ref': q.ref = v.trim(); break;
           case 'S':
-            st = { s: v, w: '', d: '', c: [], hard: false, plots: [] };
+            st = { s: v, w: '', d: '', c: [], hard: false, plots: [], x: [] };
             q.steps.push(st);
             break;
           case 'W': if (st) st.w = st.w ? st.w + '\n\n' + v : v; else M12.errors.push(`${id}: W before any step`); break;
           case 'D': if (st) st.d = st.d ? st.d + '\n\n' + v : v; else M12.errors.push(`${id}: D before any step`); break;
           case 'C': if (st) st.c.push(...list(v)); else M12.errors.push(`${id}: C before any step`); break;
+          // line-by-line working for a step (shown in full in Deep study): X is one line, Y the reason for it
+          case 'X': if (st) st.x.push({ t: v, y: '' }); else M12.errors.push(`${id}: X before any step`); break;
+          case 'Y': if (st && st.x.length) { const l = st.x[st.x.length - 1]; l.y = l.y ? l.y + '\n\n' + v : v; } else M12.errors.push(`${id}: Y without an X line`); break;
           case '!': if (st) st.hard = true; break;
           case 'P': {
             let spec = null;

@@ -84,7 +84,7 @@ for (const id of M.conceptOrder) { const c = M.concepts[id]; for (const t of [c.
 for (const id of qids) {
   const q = M.questions[id];
   for (const t of [q.Q, q.N, q.A, ...q.H]) texts.push({ where: `question ${id}`, unit: q.unit, t });
-  q.steps.forEach((s, i) => [s.s, s.w, s.d].forEach((t) => texts.push({ where: `question ${id} step ${i + 1}`, unit: q.unit, t })));
+  q.steps.forEach((s, i) => [s.s, s.w, s.d, ...s.x.flatMap((l) => [l.t, l.y])].forEach((t) => texts.push({ where: `question ${id} step ${i + 1}`, unit: q.unit, t })));
 }
 for (const m of M.mcqs) for (const t of [m.q, m.e, ...m.opts]) texts.push({ where: `mcq ${m.id}`, unit: m.unit, t });
 for (const u of M.units) { texts.push({ where: `unit ${u.n}`, unit: u.n, t: u.title + ' ' + u.blurb }); for (const e of u.exercises) texts.push({ where: `unit ${u.n} exercise ${e.id}`, unit: u.n, t: (e.title || '') + ' ' + (e.note || '') }); }

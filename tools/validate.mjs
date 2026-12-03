@@ -72,7 +72,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
   // KaTeX
   const texts = [];
   for (const id of M.conceptOrder) { const c = C[id]; [c.R, c.F, c.B, c.X, ...c.E, ...c.M].forEach((t) => texts.push([`concept ${id}`, t])); }
-  for (const id of M.qOrder) { const q = M.questions[id]; [q.Q, q.N, q.A, ...q.H].forEach((t) => texts.push([`question ${id}`, t])); q.steps.forEach((s, i) => [s.s, s.w, s.d].forEach((t) => texts.push([`question ${id} step ${i + 1}`, t]))); }
+  for (const id of M.qOrder) { const q = M.questions[id]; [q.Q, q.N, q.A, ...q.H].forEach((t) => texts.push([`question ${id}`, t])); q.steps.forEach((s, i) => [s.s, s.w, s.d, ...s.x.flatMap((l) => [l.t, l.y])].forEach((t) => texts.push([`question ${id} step ${i + 1}`, t]))); }
   for (const m of M.mcqs) [m.q, m.e, ...m.opts].forEach((t) => texts.push([`mcq ${m.id}`, t]));
   let formulas = 0;
   for (const [where, t] of texts) {

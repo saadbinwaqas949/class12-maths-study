@@ -577,8 +577,13 @@
   }
 
   /* ---- solution steps ---- */
+  // the step worked out one line at a time, each line with its reason
+  function workHTML(st, open) {
+    if (!st.x.length) return '';
+    return `<div class="work${open ? ' open' : ''}"><div class="work-h">${icon('layers')}Line by line</div><ol>${st.x.map((l, j) => `<li><span class="w-n">${String.fromCharCode(97 + j)}</span><div class="w-b"><div class="w-t">${md(l.t)}</div>${l.y ? `<div class="w-y">${md(l.y)}</div>` : ''}</div></li>`).join('')}</ol></div>`;
+  }
   function stepDetail(st, mode) {
-    let h = '';
+    let h = mode === 'deep' ? '' : workHTML(st);
     if (st.w && mode === 'review' && !st.hard) h += `<div class="d-why">${md(st.w)}</div>`;
     if (st.d) h += `<div class="d-text">${md(st.d)}</div>`;
     for (const cid of st.c) {
@@ -598,6 +603,7 @@
       <div class="s-body">
         <div class="s-main" data-act="step" data-i="${i}">${md(st.s)}</div>
         ${showW ? `<div class="s-why">${st.hard && mode === 'review' ? '<span class="hard-tag">tricky</span>' : ''}${md(st.w)}</div>` : ''}
+        ${mode === 'deep' ? workHTML(st, true) : ''}
         ${st.plots.map((p) => M.plot(p)).join('')}
         <div class="s-detail"><div><div class="s-detail-in">${stepDetail(st, mode)}</div></div></div>
         <button class="s-explain" data-act="step" data-i="${i}">${icon('bulb')}<span>${open ? 'Hide explanation' : 'How did we get this?'}</span></button>
@@ -611,12 +617,13 @@
       return `<section class="sol locked"><div class="lock-card">${icon('lock')}<div><b>The solution unlocks after the foundations</b><span>Go through the topics above first, or skip straight to it.</span></div><button class="btn" data-act="path-skip">Show the solution now</button></div></section>`;
     }
     const n = q.steps.length;
+    const lines = q.steps.reduce((a, st) => a + st.x.length, 0);
     if (prac) {
       const rev = UI.revealed[q.id] || 0;
       const hint = UI.hinted[q.id] || {};
       const items = q.steps.map((st, i) => {
         if (i < rev) return stepHTML(q, st, i, mode === 'review' ? 'study' : mode);
-        return `<li class="step locked" data-anchor="s-${i}"><div class="s-num">${i + 1}</div><div class="s-body"><div class="s-hidden">Step ${i + 1} is hidden. Work it out in your notebook.</div>${hint[i] ? `<div class="s-hint">${icon('bulb')}<div>${md(q.steps[i].w || (isPhone() ? 'Think about which topic (under Topics) applies here.' : 'Think about which topic on the right applies here.'))}</div></div>` : ''}</div></li>`;
+        return `<li class="step locked" data-anchor="s-${i}"><div class="s-num">${i + 1}</div><div class="s-body"><div class="s-hidden">Step ${i + 1} is hidden. Work it out in your notebook.</div>${hint[i] ? `<div class="s-hint">${icon('bulb')}<div>${md(q.steps[i].w || (q.steps[i].x[0] && q.steps[i].x[0].y) || (isPhone() ? 'Think about which topic (under Topics) applies here.' : 'Think about which topic on the right applies here.'))}</div></div>` : ''}</div></li>`;
       }).join('');
       return `<section class="sol practice">
         <div class="prac-banner">${icon('pen')}<div><b>Practice mode.</b> Solve it in your notebook first. ${isPhone() ? 'If you get stuck, tap <b>Topics</b> at the bottom.' : 'The topics on the right stay open to help you if you get stuck.'}</div></div>
@@ -630,7 +637,7 @@
       </section>`;
     }
     return `<section class="sol">
-      <div class="sol-h"><h2>Solution</h2><span>${plural(n, 'step')}${mode === 'review' ? ' · explanations on tricky steps only' : mode === 'study' ? ' · tap a step for more' : ' · full explanations'}</span></div>
+      <div class="sol-h"><h2>Solution</h2><span>${plural(n, 'step')}${mode === 'deep' && lines ? ' · ' + plural(lines, 'line') + ' of working' : ''}${mode === 'review' ? ' · explanations on tricky steps only' : mode === 'study' ? ' · tap a step for more' : ' · full explanations'}</span></div>
       <ol class="steps">${q.steps.map((st, i) => stepHTML(q, st, i, mode)).join('')}</ol>
       ${q.A ? answerHTML(q) : ''}
       ${q.H.length ? `<div class="tips">${q.H.map((h) => `<div class="tip">${icon('bulb')}<div>${md(h)}</div></div>`).join('')}</div>` : ''}
