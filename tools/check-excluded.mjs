@@ -12,6 +12,7 @@ if (SELFTEST) {
   M.addQuestions(1, '#Q 1.1 2\nQ: planted removed question\nT: u1-quad-factored\nS: step\nA: answer');
   M.addConcepts(1, '#C zz-planted Planted topic\nR: The graph of $2^x$ has a horizontal asymptote.');
   M.addMCQs(6, '#M\nQ: The eccentricity of a rectangular hyperbola is\nO*: $\\sqrt2$\nO: $2$');
+  M.addFormulas(1, '#F 1.4 Planted formula\nF: $y=2^x$\nT: The graph has a horizontal asymptote $y=0$.');
 }
 
 /* ---------- 1. removed exercise questions (board numbering = book numbering,
@@ -87,6 +88,7 @@ for (const id of qids) {
   q.steps.forEach((s, i) => [s.s, s.w, s.d, ...s.x.flatMap((l) => [l.t, l.y])].forEach((t) => texts.push({ where: `question ${id} step ${i + 1}`, unit: q.unit, t })));
 }
 for (const m of M.mcqs) for (const t of [m.q, m.e, ...m.opts]) texts.push({ where: `mcq ${m.id}`, unit: m.unit, t });
+for (const f of M.formulas) for (const t of [f.title, ...f.F, f.N, ...f.T, ...f.W]) texts.push({ where: `formula ${f.id}`, unit: f.unit, t });
 for (const u of M.units) { texts.push({ where: `unit ${u.n}`, unit: u.n, t: u.title + ' ' + u.blurb }); for (const e of u.exercises) texts.push({ where: `unit ${u.n} exercise ${e.id}`, unit: u.n, t: (e.title || '') + ' ' + (e.note || '') }); }
 
 /* ---------- 2. removed topics (keywords) ---------- */
@@ -192,11 +194,12 @@ for (const id of qids) {
 }
 
 if (SELFTEST) {
-  const caught = ['removed question present: 1.1-2', 'concept zz-planted', 'rectangular hyperbola'].filter((k) => problems.some((p) => p.includes(k)));
-  console.log(`Self-test: ${caught.length}/3 planted violations caught.`);
-  process.exit(caught.length === 3 ? 0 : 1);
+  const planted = ['removed question present: 1.1-2', 'concept zz-planted', 'rectangular hyperbola', 'Planted formula'];
+  const caught = planted.filter((k) => problems.some((p) => p.includes(k === 'Planted formula' ? 'formula 1.4-' : k) && (k !== 'Planted formula' || p.includes('asymptot'))));
+  console.log(`Self-test: ${caught.length}/${planted.length} planted violations caught.`);
+  process.exit(caught.length === planted.length ? 0 : 1);
 }
-console.log(`Checked ${qids.length} questions, ${M.conceptOrder.length} topics, ${M.mcqs.length} MCQs (${texts.length} text fields).`);
+console.log(`Checked ${qids.length} questions, ${M.conceptOrder.length} topics, ${M.mcqs.length} MCQs, ${M.formulas.length} formula cards (${texts.length} text fields).`);
 console.log(`Removed-question rules: ${REMOVED.length}, topic rules: ${TOPICS.length}, fingerprints: ${FP.length + FPX.length}.`);
 if (problems.length) { console.log(`\n${problems.length} problem(s):`); problems.forEach((p) => console.log(' - ' + p)); process.exit(1); }
 console.log('\nNo removed content found.');

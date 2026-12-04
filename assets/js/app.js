@@ -15,7 +15,7 @@
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* storage full or blocked */ } };
 
   // transient, per-visit UI state
-  const UI = { practice: {}, revealed: {}, hinted: {}, answerShown: {}, openSteps: {}, openTopics: {}, pathIdx: {}, pathOpen: {}, unlocked: {}, fullConcept: {}, unitTab: {}, quiz: null, quizSetup: null, mock: null, mockKey: false, libFilter: '' };
+  const UI = { practice: {}, revealed: {}, hinted: {}, answerShown: {}, openSteps: {}, openTopics: {}, pathIdx: {}, pathOpen: {}, unlocked: {}, fullConcept: {}, unitTab: {}, quiz: null, quizSetup: null, mock: null, mockKey: false, libFilter: '', fxFilter: '', fxUnit: 1, fxGo: null };
 
   const MODES = {
     review: { name: 'Review', short: 'Review', tag: 'I know this already', desc: 'Solutions at a glance. Explanations appear only where a step is genuinely tricky.', icon: 'bolt' },
@@ -43,6 +43,7 @@
     clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
     lock: '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
     reset: '<path d="M4 12a8 8 0 1 0 2.3-5.7"/><path d="M4 4v4h4"/>',
+    sigma: '<path d="M18 5V4H6l7 8-7 8h12v-1"/>',
     print: '<path d="M7 9V3h10v6"/><rect x="4" y="9" width="16" height="8" rx="2"/><path d="M7 14h10v7H7z"/>',
   };
   const icon = (n, cls) => `<svg class="ic ${cls || ''}" viewBox="0 0 24 24" aria-hidden="true">${I[n] || ''}</svg>`;
@@ -158,6 +159,7 @@
       <nav class="nav">
         <a href="#/" data-nav="home">${icon('grid')}Units</a>
         <a href="#/concepts" data-nav="concepts">${icon('book')}Concepts</a>
+        <a href="#/formulas" data-nav="formulas">${icon('sigma')}Formulas</a>
         <a href="#/quiz" data-nav="quiz">${icon('quiz')}Quiz</a>
         <a href="#/mock" data-nav="mock">${icon('paper')}Mock paper</a>
       </nav>
@@ -174,7 +176,7 @@
       </div>
     </div>`;
   }
-  const TABS = [['home', '#/', 'grid', 'Units'], ['concepts', '#/concepts', 'book', 'Topics'], ['quiz', '#/quiz', 'quiz', 'Quiz'], ['mock', '#/mock', 'paper', 'Mock'], ['progress', '#/progress', 'check', 'Progress']];
+  const TABS = [['home', '#/', 'grid', 'Units'], ['concepts', '#/concepts', 'book', 'Topics'], ['formulas', '#/formulas', 'sigma', 'Formulas'], ['quiz', '#/quiz', 'quiz', 'Quiz'], ['mock', '#/mock', 'paper', 'Mock'], ['progress', '#/progress', 'check', 'Progress']];
   const tabbarHTML = () => TABS.map(([k, h, ic, label]) => `<a href="${h}" data-tab="${k}">${icon(ic)}<span>${label}</span></a>`).join('');
   const tabOf = (r) => (r === 'unit' || r === 'q' || r === 'home' || r === 'welcome' ? 'home' : r === 'concept' ? 'concepts' : r);
 
@@ -261,15 +263,19 @@
     // "#/q/<id>?p=1" opens a question straight in practice mode
     const qp = /[?&]p=1\b/.test(location.hash);
     if (p[0] === 'q' && qp) UI.practice[p[1]] = true;
+    // "#/formulas/<unit>?ex=1.4" or "?f=1.4-2" opens the formula sheet at that exercise or card
+    const fx = p[0] === 'formulas' ? /[?&](ex|f)=([\w.-]+)/.exec(location.hash) : null;
+    if (fx) { UI.fxGo = (fx[1] === 'ex' ? 'fxe-' : 'fx-') + fx[2]; UI.fxFilter = ''; }
     // a link's mode / practice setting applies once, on arrival; drop it from the address so a later switch isn't undone
-    if (qm || qp) {
+    if (qm || qp || fx) {
       const [path, query] = location.hash.split('?');
-      const rest = (query || '').split('&').filter((kv) => kv && !/^(m|p)=/.test(kv)).join('&');
+      const rest = (query || '').split('&').filter((kv) => kv && !/^(m|p|ex|f)=/.test(kv)).join('&');
       try { history.replaceState(history.state, '', path + (rest ? '?' + rest : '')); } catch (e) { /* ignore */ }
     }
     const routeKey = p.join('/');
     const changed = routeKey !== lastRoute;
     lastRoute = routeKey;
+    if (changed && p[0] === 'formulas' && !opts.keep) UI.fxFilter = ''; // picking a unit leaves the search
     if (!S.mode && p[0] !== 'welcome') return go('/welcome');
     let html;
     switch (p[0]) {
@@ -279,6 +285,7 @@
       case 'q': html = viewQuestion(p[1]); break;
       case 'concepts': html = viewLibrary(); break;
       case 'concept': html = viewConcept(p[1]); break;
+      case 'formulas': html = viewFormulas(p[1]); break;
       case 'quiz': html = p[1] === 'run' ? viewQuizRun() : p[1] === 'result' ? viewQuizResult() : viewQuizSetup(); break;
       case 'mock': html = viewMock(); break;
       case 'progress': html = viewProgress(); break;
@@ -342,11 +349,21 @@
     }
   }
   let fitTimer = null;
-  window.addEventListener('resize', () => { clearTimeout(fitTimer); fitTimer = setTimeout(() => fitMath(document.body), 150); });
+  window.addEventListener('resize', () => { clearTimeout(fitTimer); fitTimer = setTimeout(() => { fitMath(document.body); fxFit(); }, 150); });
 
   function afterRender(p) {
     fitMath($('#main'));
-    document.title = (p[0] === 'q' && M.questions[p[1]] ? `Q ${M.questions[p[1]].no} · Ex ${M.questions[p[1]].ex}` : p[0] === 'concept' && C(p[1]) ? ctPlain(p[1]) : p[0] === 'unit' && M.unitByNo[p[1]] ? `Unit ${p[1]}: ${M.unitByNo[p[1]].title}` : 'Maths 12') + ' · Maths 12 Study';
+    if (p[0] === 'formulas') fxFit();
+    if (p[0] === 'formulas' && UI.fxGo) {
+      const el = document.getElementById(UI.fxGo);
+      UI.fxGo = null;
+      if (el) {
+        const top = el.getBoundingClientRect().top + window.scrollY - ($('#hdr') ? $('#hdr').offsetHeight : 64) - 12;
+        jump(Math.max(0, top));
+        if (el.classList.contains('fx-card')) { el.classList.add('flash'); setTimeout(() => el.classList.remove('flash'), 1400); }
+      }
+    }
+    document.title = (p[0] === 'q' && M.questions[p[1]] ? `Q ${M.questions[p[1]].no} · Ex ${M.questions[p[1]].ex}` : p[0] === 'concept' && C(p[1]) ? ctPlain(p[1]) : p[0] === 'unit' && M.unitByNo[p[1]] ? `Unit ${p[1]}: ${M.unitByNo[p[1]].title}` : p[0] === 'formulas' ? 'Formula sheet' : 'Maths 12') + ' · Maths 12 Study';
     if (p[0] === 'quiz' && p[1] === 'run') startQuizTimer();
   }
   function notFound() { return `<div class="empty"><h2>Page not found</h2><p>That page does not exist.</p><a class="btn" href="#/">Go home</a></div>`; }
@@ -419,6 +436,7 @@
       <a class="tool" href="#/quiz">${icon('quiz')}<b>Quiz</b><span>Board-style MCQs with explanations</span></a>
       <a class="tool" href="#/mock">${icon('paper')}<b>Mock paper</b><span>A full paper on the board pattern</span></a>
       <a class="tool" href="#/concepts">${icon('book')}<b>Concept library</b><span>Every topic, from the basics up</span></a>
+      <a class="tool" href="#/formulas">${icon('sigma')}<b>Formula sheet</b><span>Every formula by exercise, with tips</span></a>
       <a class="tool" href="#/progress">${icon('check')}<b>Progress</b><span>Starred, solved and weak topics</span></a>
     </div>
     ${weak.length ? `<h2 class="sec-h">Topics to revise <small>from your quiz mistakes</small></h2><div class="chips">${weak.map(([k, v]) => `<a class="chip warn" href="#/concept/${k}">${ctH(k)}<i>${v}</i></a>`).join('')}</div>` : ''}
@@ -447,6 +465,7 @@
     <div class="tabs">
       <button class="tab ${tab === 'ex' ? 'on' : ''}" data-act="unit-tab" data-u="${n}" data-t="ex">Exercises</button>
       <button class="tab ${tab === 'learn' ? 'on' : ''}" data-act="unit-tab" data-u="${n}" data-t="learn">Lessons <i>${concepts.length}</i></button>
+      <a class="tab" href="#/formulas/${n}">${icon('sigma')}Formulas <i>${M.formulas.filter((f) => f.unit === n).length}</i></a>
       ${mcqN ? `<button class="tab" data-act="unit-quiz" data-u="${n}">${icon('quiz')}Unit quiz <i>${mcqN}</i></button>` : ''}
     </div>
     ${tab === 'learn' ? unitLessons(n, concepts) : unitExercises(u)}`;
@@ -670,7 +689,8 @@
       <p class="side-sub">Open the ones you need. Press <em>I know this</em> to skip a topic.</p>
       <div class="tlist">${topics.map((cid) => topicCard(cid, mode)).join('') || '<p class="muted">No linked topics.</p>'}</div>
       ${fnd.length ? `<details class="fnd"><summary>More basics behind these topics <i>${fnd.length}</i></summary><div class="tlist">${fnd.map((cid) => topicCard(cid, mode)).join('')}</div></details>` : ''}
-      ${mc.length ? `<button class="btn wide" data-act="topic-quiz" data-q="${q.id}">${icon('quiz')}Quick check on these topics (${Math.min(mc.length, 5)} MCQs)</button>` : ''}`;
+      ${mc.length ? `<button class="btn wide" data-act="topic-quiz" data-q="${q.id}">${icon('quiz')}Quick check on these topics (${Math.min(mc.length, 5)} MCQs)</button>` : ''}
+      ${M.formulas.some((f) => f.ex === q.ex) ? `<a class="btn wide ghost side-fx" href="#/formulas/${q.unit}?ex=${q.ex}">${icon('sigma')}Formulas for Exercise ${esc(q.ex)}</a>` : ''}`;
   }
 
   /* ================= concept page + library ================= */
@@ -708,6 +728,101 @@
     }).join('');
     return `<div class="lib-top"><div><h1>Concept library</h1><p class="lead">Every topic used in the solutions, from basic algebra up. Each one adapts to your mode.</p></div>
       <input class="lib-filter" id="libFilter" type="search" placeholder="Filter topics" value="${esc(UI.libFilter)}"/></div>${body || '<div class="empty"><p>No topics match.</p></div>'}`;
+  }
+
+  /* ================= formula sheet ================= */
+  // questions of an exercise that use any of the given topics (in a step or as a question topic)
+  function fxUsedIn(f) {
+    if (!f.c.length) return [];
+    const u = M.unitByNo[f.unit];
+    const ex = u && u.exercises.find((e) => e.id === f.ex);
+    return ((ex && ex.q) || []).filter((id) => { const q = M.questions[id]; return q.T.some((t) => f.c.includes(t)) || q.steps.some((s) => s.c.some((t) => f.c.includes(t))); });
+  }
+  // A row of formulas joined by \qquad (or ",\quad", ":\quad", "\Rightarrow", "\iff") that is too wide: one part per line.
+  function fxSplit(src) {
+    return src.replace(/\$\$([\s\S]*?)\$\$/g, (whole, t) => fxSplitOne(t) || whole);
+  }
+  function fxSplitOne(t) {
+    // [separator, text kept at the end of the left part, text kept at the start of the right part]
+    const SEP = [['\\qquad', '', ''], [',\\quad', '', ''], [':\\quad', ':', ''], ['\\ \\Rightarrow\\ ', '', '\\Rightarrow '], ['\\iff', '', '\\iff ']];
+    const parts = [];
+    let depth = 0, last = 0, carry = '';
+    for (let i = 0; i < t.length; i++) {
+      const ch = t[i];
+      if (ch === '\\' && (t[i + 1] === '{' || t[i + 1] === '}')) { i++; continue; }
+      if (ch === '{' || ch === '(' || ch === '[') depth++;
+      else if (ch === '}' || ch === ')' || ch === ']') depth--;
+      else if (depth === 0) {
+        const s = SEP.find(([k]) => t.startsWith(k, i) && !/[a-zA-Z]/.test(t[i + k.length] || ''));
+        if (s) { parts.push(carry + t.slice(last, i) + s[1]); carry = s[2]; i += s[0].length - 1; last = i + 1; }
+      }
+    }
+    parts.push(carry + t.slice(last));
+    if (parts.length < 2) return null;
+    return parts.map((p) => p.trim().replace(/^[,;]\s*/, '').replace(/(\\[ ,;]|\\quad|[,;])\s*$/, '').trim()).filter(Boolean).map((p) => '$$' + p + '$$').join('\n');
+  }
+  // after drawing: any card whose formula is wider than its box gets its formulas split into lines
+  function fxFit() {
+    for (const box of $$('.fx-card .fx-f')) {
+      if (box.dataset.split || ![...box.querySelectorAll('.katex-display')].some((d) => d.scrollWidth > d.clientWidth + 1)) continue;
+      const f = M.formulas.find((x) => 'fx-' + x.id === box.parentElement.id);
+      if (!f) continue;
+      box.innerHTML = f.F.map((x) => md(fxSplit(x))).join('');
+      box.dataset.split = '1';
+    }
+  }
+  function fxCard(f) {
+    const used = fxUsedIn(f);
+    const lessons = f.c.filter(C);
+    const list = (arr) => `<ul>${arr.map((t) => `<li>${md(t, { inline: true })}</li>`).join('')}</ul>`;
+    return `<article class="fx-card" id="fx-${f.id}">
+      <h3>${tH(f.title)}</h3>
+      <div class="fx-f">${f.F.map((x) => md(x)).join('')}</div>
+      ${f.N ? `<div class="fx-n">${md(f.N)}</div>` : ''}
+      ${f.T.length ? `<div class="fx-tips"><div class="fx-lbl">${icon('bulb')}${f.T.length > 1 ? 'Tips' : 'Tip'}</div>${list(f.T)}</div>` : ''}
+      ${f.W.length ? `<div class="fx-warn"><div class="fx-lbl">${icon('flag')}Watch out</div>${list(f.W)}</div>` : ''}
+      ${used.length || lessons.length ? `<div class="fx-foot no-print">
+        ${used.length ? `<div class="fx-used"><span>Used in</span>${used.slice(0, 10).map((id) => `<a class="chip" href="#/q/${id}">Q ${esc(M.questions[id].no)}</a>`).join('')}${used.length > 10 ? `<i>+${used.length - 10} more</i>` : ''}</div>` : ''}
+        ${lessons.length ? `<div class="fx-les"><span>Lesson</span>${lessons.map((c) => `<a class="link" href="#/concept/${c}">${ctH(c)}</a>`).join('<b>·</b>')}</div>` : ''}
+      </div>` : ''}
+    </article>`;
+  }
+  function fxExercises(list) {
+    const groups = [];
+    for (const f of list) { let g = groups.find((x) => x.ex === f.ex); if (!g) groups.push((g = { ex: f.ex, unit: f.unit, items: [] })); g.items.push(f); }
+    return groups.map((g) => {
+      const exo = M.unitByNo[g.unit].exercises.find((e) => e.id === g.ex);
+      return `<section class="fx-ex" id="fxe-${g.ex}">
+        <div class="ex-h"><h2>Exercise ${esc(g.ex)}</h2><span>${esc((exo && exo.title) || '')}</span><em>${plural(g.items.length, 'formula card')}</em></div>
+        <div class="fx-grid">${g.items.map(fxCard).join('')}</div>
+      </section>`;
+    }).join('');
+  }
+  function viewFormulas(arg) {
+    const units = M.units.filter((u) => M.formulas.some((f) => f.unit === u.n));
+    if (!units.length) return notFound();
+    if (arg !== undefined) { if (!M.unitByNo[+arg]) return notFound(); UI.fxUnit = +arg; }
+    const n = units.some((u) => u.n === UI.fxUnit) ? UI.fxUnit : units[0].n;
+    const u = M.unitByNo[n];
+    const term = UI.fxFilter.trim().toLowerCase();
+    const words = term.split(/\s+/).filter(Boolean);
+    const text = (f) => (`ex ${f.ex} ` + [f.title, ...f.F, f.N, ...f.T, ...f.W].map(M.plain).join(' ') + ' ' + f.c.map(ctPlain).join(' ')).toLowerCase();
+    const hits = words.length ? M.formulas.filter((f) => { const t = text(f); return words.every((w) => t.includes(w)); }) : [];
+    const mine = M.formulas.filter((f) => f.unit === n);
+    const exs = [...new Set(mine.map((f) => f.ex))];
+    const body = words.length
+      ? (hits.length
+        ? units.filter((x) => hits.some((f) => f.unit === x.n)).map((x) => `<h2 class="fx-uh2">Unit ${x.n} · ${esc(x.title)}</h2>${fxExercises(hits.filter((f) => f.unit === x.n))}`).join('')
+        : `<div class="empty"><p>No formulas match <b>${esc(UI.fxFilter)}</b>.</p><button class="btn" data-act="fx-clear">Clear the search</button></div>`)
+      : `<div class="fx-uh"><div><p class="eyebrow">Unit ${n}</p><h2>${esc(u.title)}</h2></div>
+          <div class="fx-act no-print"><a class="btn ghost" href="#/unit/${n}">Questions</a><button class="btn ghost" data-act="print">${icon('print')}Print</button></div></div>
+        <div class="fx-exnav no-print">${exs.map((e) => `<button class="chip" data-act="fx-jump" data-ex="${e}">Ex ${e}</button>`).join('')}</div>
+        ${fxExercises(mine)}
+        <div class="fx-next no-print">${n > units[0].n ? `<a class="btn ghost" href="#/formulas/${n - 1}">${icon('left')}Unit ${n - 1}</a>` : '<span></span>'}${n < units[units.length - 1].n ? `<a class="btn ghost" href="#/formulas/${n + 1}">Unit ${n + 1}${icon('right')}</a>` : ''}</div>`;
+    return `<div class="lib-top"><div><h1>Formula sheet</h1><p class="lead">Every formula the exercises use, exercise by exercise, with tips and the mistakes to avoid. Only the 2026–27 syllabus.</p></div>
+      <input class="lib-filter no-print" id="fxFilter" type="search" placeholder="Search all formulas" value="${esc(UI.fxFilter)}" autocomplete="off"/></div>
+      <div class="fx-units no-print ${words.length ? 'dim' : ''}">${units.map((x) => `<a class="chip ${x.n === n && !words.length ? 'on' : ''}" href="#/formulas/${x.n}"${words.length ? ` data-act="fx-unit" data-u="${x.n}"` : ''} title="${esc(x.title)}">Unit ${x.n}</a>`).join('')}</div>
+      ${body}`;
   }
 
   /* ================= progress ================= */
@@ -904,6 +1019,7 @@
     IDX = [];
     for (const id of M.conceptOrder) { const c = C(id); IDX.push({ k: 'c', id, t: (M.plain(c.title) + ' ' + M.plain(c.R)).toLowerCase(), title: c.title, sub: unitName(c.unit) }); }
     for (const id of flat()) { const q = M.questions[id]; IDX.push({ k: 'q', id, t: (`ex ${q.ex} q ${q.no} ` + M.plain(q.Q) + ' ' + q.T.map(ctPlain).join(' ')).toLowerCase(), q }); }
+    for (const f of M.formulas) IDX.push({ k: 'f', id: f.id, t: ('formula ' + M.plain(f.title)).toLowerCase(), f });
   }
   function search(term) {
     if (!IDX) buildIndex();
@@ -924,7 +1040,8 @@
     if (!words.length) return [];
     const res = IDX.filter((e) => words.every((w) => e.t.includes(w)));
     // topics whose title matches come first
-    res.sort((a, b) => (b.k === 'c' && words.every((w) => M.plain(b.title).toLowerCase().includes(w))) - (a.k === 'c' && words.every((w) => M.plain(a.title).toLowerCase().includes(w))));
+    const rank = (e) => (e.k === 'c' && words.every((w) => M.plain(e.title).toLowerCase().includes(w)) ? 2 : e.k === 'f' ? 1 : 0);
+    res.sort((a, b) => rank(b) - rank(a));
     return res.slice(0, 14);
   }
   function showSearch(term) {
@@ -934,6 +1051,7 @@
     box.hidden = false;
     box.innerHTML = res.length ? res.map((r, i) => r.k === 'x' ? `<div class="sr-none">${esc(r.msg)}</div>` : r.k === 'c'
       ? `<a class="sr ${i === 0 ? 'act' : ''}" href="#/concept/${r.id}"><em>Topic</em><b>${tH(r.title)}</b><span>${r.sub}</span></a>`
+      : r.k === 'f' ? `<a class="sr ${i === 0 ? 'act' : ''}" href="#/formulas/${r.f.unit}?f=${r.f.id}"><em>Formula</em><b>${tH(r.f.title)}</b><span>Exercise ${esc(r.f.ex)}</span></a>`
       : `<a class="sr ${i === 0 ? 'act' : ''}" href="#/q/${r.id}"><em>Ex ${esc(r.q.ex)} · Q ${esc(r.q.no)}</em><span class="sr-q">${md(r.q.Q, { inline: true })}</span></a>`).join('') : '<div class="sr-none">Nothing found.</div>';
   }
 
@@ -1068,6 +1186,9 @@
     'mock-new': () => { UI.mock = buildMock(Math.floor(Math.random() * 99999) + 1); render(); },
     'mock-key': () => { UI.mockKey = !UI.mockKey; render({ keep: true }); },
     print: () => window.print(),
+    'fx-jump': (el) => { UI.fxGo = 'fxe-' + el.dataset.ex; afterRender(parts()); },
+    'fx-clear': () => { UI.fxFilter = ''; render({ keep: true }); },
+    'fx-unit': (el) => { UI.fxFilter = ''; go('/formulas/' + el.dataset.u); },
     reset: () => { if (confirm('Reset all progress, known topics and quiz history on this device?')) { const m = S.mode; S = Object.assign({}, DEFAULTS, { mode: m }); save(); render(); toast('Progress reset'); } },
   };
 
@@ -1082,6 +1203,14 @@
   });
   document.addEventListener('input', (e) => {
     if (e.target.id === 'q') showSearch(e.target.value);
+    if (e.target.id === 'fxFilter') {
+      UI.fxFilter = e.target.value;
+      const pos = e.target.selectionStart;
+      render({ keep: true });
+      const f = $('#fxFilter');
+      f.focus();
+      f.setSelectionRange(pos, pos);
+    }
     if (e.target.id === 'libFilter') {
       UI.libFilter = e.target.value;
       const pos = e.target.selectionStart;

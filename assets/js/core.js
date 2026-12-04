@@ -6,6 +6,7 @@
  *   #C concept-id Concept title          (concept block)
  *   #Q 1.1 1(i)                          (question block: exercise + number)
  *   #M                                   (multiple-choice block)
+ *   #F 1.4 Formula title                 (formula-sheet card: exercise + title)
  *
  * Inside a block, a line "KEY: value" starts a field; any other line continues
  * the previous field. Keys are single capitals (plus a few lowercase words).
@@ -20,13 +21,14 @@
   M12.questions = {};
   M12.qOrder = [];
   M12.mcqs = [];
+  M12.formulas = [];
   M12.errors = [];
 
   const list = (s) => (s || '').split(',').map((x) => x.trim()).filter(Boolean);
   M12.list = list;
 
   /* ---------- block parser ---------- */
-  const HEAD = /^#([CQM])(?:\s+(.*))?$/;
+  const HEAD = /^#([CQMF])(?:\s+(.*))?$/;
   const FIELD = /^(ex|no|ref|pre|see|c|lvl|[A-Z]\*?|!):(?:[ \t]|$)(.*)$/;
 
   function parseBlocks(text) {
@@ -151,6 +153,32 @@
       }
       if (m.ans < 0 || m.opts.length < 2) M12.errors.push(`mcq ${m.id}: needs options and one correct (O*)`);
       M12.mcqs.push(m);
+    }
+  };
+
+  /* ---------- formula sheet ----------
+   * #F <exercise> <title>
+   * F: the formula (several allowed)   N: what the letters mean / when it holds
+   * T: a tip (several)                 !: a common mistake (several)
+   * c: concept ids (links to the lesson and to the questions that use it)
+   */
+  M12.addFormulas = function (unit, text) {
+    for (const b of parseBlocks(text)) {
+      if (b.kind !== 'F') continue;
+      const sp = b.head.indexOf(' ');
+      const ex = sp < 0 ? b.head : b.head.slice(0, sp);
+      const n = M12.formulas.filter((f) => f.ex === ex).length + 1;
+      const f = { id: ex + '-' + n, unit, ex, title: sp < 0 ? '' : b.head.slice(sp + 1).trim(), F: [], N: '', T: [], W: [], c: [] };
+      for (const { k, v } of b.fields) {
+        if (k === 'F') f.F.push(v);
+        else if (k === 'N') f.N = f.N ? f.N + '\n\n' + v : v;
+        else if (k === 'T') f.T.push(v);
+        else if (k === '!') f.W.push(v);
+        else if (k === 'c') f.c.push(...list(v));
+        else M12.errors.push(`formula ${f.id}: unknown field "${k}"`);
+      }
+      if (!f.title || !f.F.length) M12.errors.push(`formula ${f.id}: needs a title and at least one F line`);
+      M12.formulas.push(f);
     }
   };
 

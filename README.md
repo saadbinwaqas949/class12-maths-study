@@ -13,6 +13,7 @@ A study website for **Class 12 Mathematics** (Punjab Curriculum and Textbook Boa
 - **Study layout (desktop)**: solution steps on the left, the topics used by the question on the right. Open the topics you need, or press **I know this** to skip one. Click any step for *How did we get this?*, which also shows that step's line-by-line working.
 - **Practice mode** (`P`): hides the solution so you can work in your notebook, with hints, one-step-at-a-time reveal and the topic panel still available.
 - **Concept library**: every topic from basic algebra and trigonometry up to each unit, adapted to the current mode.
+- **Formula sheet**: every formula the included exercises use, by unit and exercise (Unit 1 → Exercise 1.1, 1.2, …), each card with tips and the mistakes to avoid, links to the questions that use it and to its lesson. Searchable across all units, printable per unit, and reachable from each unit page, each question ("Formulas for Exercise …") and the site search.
 - **Quiz**: board-style MCQs with explanations, including a 20-question quiz that follows the paper pattern's unit split, unit quizzes, quick checks per question, and a "revise my weak topics" mode.
 - **Mock paper**: a full paper on the board pattern built from the included exercise questions, printable, with links to each solution.
 - **Phone and tablet layout** (screens up to 900px wide): a bottom tab bar for the sections; on a question, a bottom bar with Prev / Topics / Next, where the topics open in a sheet that closes with ✕, a tap outside, a downward swipe or the phone's back button. Search opens full width, graphs are drawn on a smaller canvas so their labels stay readable, and a formula too wide for the screen scrolls sideways inside its own box instead of the page.
@@ -42,6 +43,7 @@ then open <http://localhost:5173>. Opening `index.html` directly from disk also 
 | `content/units.js` | Unit and exercise list |
 | `content/foundations.js` | Basic concepts shared by all units |
 | `content/uNN.js` | One file per unit: concepts, solved questions and MCQs |
+| `content/formulas.js` | The formula sheet, grouped by exercise |
 | `tools/validate.mjs` | Checks every content file: references, prerequisite cycles, plots and KaTeX |
 | `tools/check-excluded.mjs` | Fails if any removed question, removed topic or fingerprint of removed content appears (`--selftest` proves it catches violations) |
 
@@ -64,7 +66,7 @@ P: {"x":[-3,3], "fn":[...]}   a graph (JSON spec for plot.js)
 A: y = (x+1)(x+2)             final answer
 ```
 
-Concepts use `#C id Title` with `pre:` (prerequisites), `R:` (summary), `F:` (formulas), `B:` (explanation), `X:` (deeper detail), `E:` (examples) and `M:` (common mistakes). MCQs use `#M` with `Q:`, `O:` options (`O*:` marks the correct one) and `E:` (explanation).
+Concepts use `#C id Title` with `pre:` (prerequisites), `R:` (summary), `F:` (formulas), `B:` (explanation), `X:` (deeper detail), `E:` (examples) and `M:` (common mistakes). MCQs use `#M` with `Q:`, `O:` options (`O*:` marks the correct one) and `E:` (explanation). Formula-sheet cards use `#F <exercise> Title` with `F:` (the formula, several allowed), `N:` (what the letters mean), `T:` (tips), `!:` (common mistakes) and `c:` (concept ids, which link the lesson and the exercise's questions that use it); the validator requires every exercise with questions to have at least one card.
 
 Check content after editing (runs the validator, the exclusion check and its self-test):
 
@@ -74,7 +76,7 @@ npm test
 
 ## Removed syllabus (2026–27)
 
-Every exercise question, example and topic on the board's exclusion notice is left out. `npm test` runs `tools/check-excluded.mjs`, which fails if any removed question, removed topic or "fingerprint" of removed content appears anywhere. A self-test plants three violations and checks that all three are caught. Each unit page lists the question numbers the board removed, so students following the book know what to skip.
+Every exercise question, example and topic on the board's exclusion notice is left out. `npm test` runs `tools/check-excluded.mjs`, which fails if any removed question, removed topic or "fingerprint" of removed content appears anywhere. A self-test plants four violations (one of them in a formula card) and checks that all four are caught. Each unit page lists the question numbers the board removed, so students following the book know what to skip.
 
 Numbering follows the book. Where the book prints the same number twice (Ex 2.5, 3.6, 9.1, 9.2), questions are counted in order, as the board does, and the question page says how it is printed.
 

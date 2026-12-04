@@ -62,6 +62,14 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
     if (!M.unitByNo[q.unit] || !M.unitByNo[q.unit].exercises.find((e) => e.id === q.ex && e.title)) problems.push(`question ${id}: exercise ${q.ex} not declared in units.js`);
   }
   for (const m of M.mcqs) if (m.c && !C[m.c]) problems.push(`mcq ${m.id}: unknown concept ${m.c}`);
+  // formula sheet: known topics, declared exercises, and every exercise with questions has formulas
+  for (const f of M.formulas) {
+    for (const c of f.c) if (!C[c]) problems.push(`formula ${f.id}: unknown concept ${c}`);
+    const u = M.unitByNo[f.unit];
+    const ex = u && u.exercises.find((e) => e.id === f.ex);
+    if (!ex || !(ex.q || []).length) problems.push(`formula ${f.id}: exercise ${f.ex} has no questions in unit ${f.unit}`);
+  }
+  for (const u of M.units) for (const e of u.exercises) if ((e.q || []).length && !M.formulas.some((f) => f.ex === e.id)) problems.push(`exercise ${e.id}: no formula-sheet cards`);
   // plots
   const plots = [];
   for (const id of M.qOrder) { const q = M.questions[id]; plots.push(...q.plots.map((p) => [id, p])); q.steps.forEach((s) => plots.push(...s.plots.map((p) => [id, p]))); }
@@ -74,6 +82,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
   for (const id of M.conceptOrder) { const c = C[id]; [c.R, c.F, c.B, c.X, ...c.E, ...c.M].forEach((t) => texts.push([`concept ${id}`, t])); }
   for (const id of M.qOrder) { const q = M.questions[id]; [q.Q, q.N, q.A, ...q.H].forEach((t) => texts.push([`question ${id}`, t])); q.steps.forEach((s, i) => [s.s, s.w, s.d, ...s.x.flatMap((l) => [l.t, l.y])].forEach((t) => texts.push([`question ${id} step ${i + 1}`, t]))); }
   for (const m of M.mcqs) [m.q, m.e, ...m.opts].forEach((t) => texts.push([`mcq ${m.id}`, t]));
+  for (const f of M.formulas) [f.title, ...f.F, f.N, ...f.T, ...f.W].forEach((t) => texts.push([`formula ${f.id}`, t]));
   let formulas = 0;
   for (const [where, t] of texts) {
     if (!t) continue;
@@ -81,7 +90,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
     if (dollars % 2) problems.push(`${where}: odd number of $ signs`);
     for (const seg of mathOf(t)) {
       formulas++;
-      try { katex.renderToString(seg.v, { displayMode: seg.t === 'display', throwOnError: true, strict: 'ignore', macros: { ...M.katexMacros } }); }
+      try { katex.renderToString(seg.v.trim(), { displayMode: seg.t === 'display', throwOnError: true, strict: 'ignore', macros: { ...M.katexMacros } }); }
       catch (e) { problems.push(`${where}: KaTeX: ${e.message.split('\n')[0]}  in  ${seg.v.slice(0, 80)}`); }
     }
   }
@@ -92,7 +101,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
   for (const m of M.mcqs) mc[m.unit] = (mc[m.unit] || 0) + 1;
   const cc = {};
   for (const id of M.conceptOrder) cc[C[id].unit] = (cc[C[id].unit] || 0) + 1;
-  console.log(`concepts ${M.conceptOrder.length}  questions ${M.qOrder.length}  mcqs ${M.mcqs.length}  formulas ${formulas}`);
+  console.log(`concepts ${M.conceptOrder.length}  questions ${M.qOrder.length}  mcqs ${M.mcqs.length}  formula cards ${M.formulas.length}  math segments ${formulas}`);
   console.log('questions/unit', JSON.stringify(per));
   console.log('concepts/unit ', JSON.stringify(cc));
   console.log('mcqs/unit     ', JSON.stringify(mc));
